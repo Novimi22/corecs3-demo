@@ -329,7 +329,7 @@ class Engine:
             return m.eval(), agg, None
         path = os.path.join(BUNDLE, "weights", CKPT[k])
         if not os.path.exists(path):
-            raise FileNotFoundError(f"Missing checkpoint {path}. Copy the bundle from the team Drive (README step 3).")
+            raise FileNotFoundError(f"Missing checkpoint {path}. Add the bundle folder: see README.md, 'Run it on your own computer', step 3.")
         from eval_model import load_model_k   # thesis/eval_model.py
         torch.manual_seed(SEED)               # eval_model.main: seed, then build the model
         model, _ckpt = load_model_k(k, path, self.device, False)

@@ -2,7 +2,7 @@
 REM CORECS3 system demo. Double-click to start. Close this window to stop.
 cd /d "%~dp0"
 if not exist .venv\Scripts\python.exe (
-  echo The demo is not installed yet. Follow README steps 4 and 5 first.
+  echo The demo is not installed yet. Follow "Run it on your own computer" in README.md, steps 1 to 4, first.
   pause
   exit /b 1
 )

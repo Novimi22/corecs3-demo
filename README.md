@@ -1,4 +1,47 @@
-# CORECS3 system demo: how to run it on the HPC
+# CORECS3 system demo
+
+A web demo of the four deepfake detectors from our thesis and paper, *Cross-Domain Deepfake Detection on Human Portraits: Extending GAN-trained Dual Stream Spatial-Frequency Networks to Diffusion Model Forgeries* (Cabrera, Dayo, Macandog, Menor and Alarcon, University of Santo Tomas, College of Information and Computing Sciences). You pick a test input or upload a photo or video, and the demo runs it through all four models and shows every step: frames, face crop, landmarks, both streams, DAID, and the REAL or FAKE decision. It also shows the Chapter IV results.
+
+## Links
+
+| What | Where |
+|---|---|
+| Training and evaluation code (the demo runs this code) | https://github.com/mejhee/dual-stream-deepfake-detection-corecs3 |
+| FaceForensics++ (training data and Test Set A) | https://github.com/ondyari/FaceForensics |
+| DiffusionFace (Test Set B: the Real and ADM subsets of part 1) | https://github.com/Rapisurazurite/DiffFace and https://doi.org/10.5281/zenodo.10865300 |
+
+The models build on Liao et al.'s Deepfake Forensics Adapter (https://github.com/Liao330/DFA), Cheng et al.'s DAID (https://github.com/iLearn-Lab/NeurIPS25-DAID), OpenAI's CLIP ViT-L/14 (https://github.com/openai/CLIP) and the 81-point Dlib landmark model (https://github.com/codeniko/shape_predictor_81_face_landmarks).
+
+## What is not in this repository, and why
+
+| Not included | Why | How to get it |
+|---|---|---|
+| The four trained models (`model1_baseline.pth` … `model4_full_learnable.pth`) | Kept by the team | Available from the authors on request (open an issue in this repository) |
+| Test inputs and evaluation batches (face crops from FaceForensics++ and DiffusionFace) | The FaceForensics++ terms do not allow sharing the data | Request FaceForensics++ from its authors and download DiffusionFace from the links above |
+| Our own photos and videos | Privacy | Not shared |
+| CLIP ViT-L/14 weights | Public, but large | Downloaded automatically by the training code on first use |
+| `shape_predictor_81_face_landmarks.dat` | Public | Download it from the landmark model link above |
+
+Without the trained models and the test inputs (the `bundle` folder below), the demo cannot score anything.
+
+## Run it on your own computer (Windows, NVIDIA GPU)
+
+1. **Get this repository.** Click **Code → Download ZIP** and unzip it, for example to `C:\corecs3-demo`.
+2. **Get the training code.** Download the training and evaluation code (link above) into a folder named `thesis` inside the demo folder, so you have `C:\corecs3-demo\thesis\src`.
+3. **Add the bundle.** Put a folder named `bundle` in the demo folder with `weights\` (the four trained models), `samples\` and `batches\` (the test inputs), `clip_weights\` (CLIP ViT-L/14) and `shape_predictor_81_face_landmarks.dat`. See the table above for where each part comes from.
+4. **Install Python 3.12 and the packages.** In PowerShell, from the demo folder:
+   ```
+   py -3.12 -m venv .venv
+   .venv\Scripts\pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu126
+   .venv\Scripts\pip install -r requirements.txt
+   .venv\Scripts\pip install facenet-pytorch --no-deps
+   ```
+   Install CUDA PyTorch first, so pip does not replace it with a CPU build.
+5. **Start the demo.** Double-click `run_demo.bat`. Chrome opens http://localhost:7860 after about 8 seconds. Keep the black window open; closing it stops the demo.
+
+---
+
+# Team guide: running the demo on the HPC
 
 The demo runs our four trained models live on the HPC's GPU. You can pick a test input or upload a new photo or video, then watch it go through the whole system: frames, face crop, landmarks, both streams, DAID, and the final REAL or FAKE decision.
 
@@ -20,7 +63,7 @@ Everything below happens **on the HPC**. Connect to it with **Chrome Remote Desk
 
 ---
 
-## 1. Before you start: restart the HPC if needed
+## HPC 1. Before you start: restart the HPC if needed
 
 The HPC's GPU uses a free licence that stops working about 24 hours after a restart. If nobody has restarted it today:
 
@@ -31,7 +74,7 @@ The HPC's GPU uses a free licence that stops working about 24 hours after a rest
 
 ---
 
-## 2. Start the demo
+## HPC 2. Start the demo
 
 1. Open **File Explorer** and go to `C:\corecs3-demo`.
 2. Double-click **`run_demo_hpc.bat`**.
@@ -41,7 +84,7 @@ The HPC's GPU uses a free licence that stops working about 24 hours after a rest
 
 ---
 
-## 3. Use the demo
+## HPC 3. Use the demo
 
 | Screen | What to do |
 |---|---|
@@ -91,7 +134,7 @@ Use photos of people who have given their permission, or generated faces only. N
 
 ---
 
-## 4. Stop the demo
+## HPC 4. Stop the demo
 
 Close the **black window** with its **X**. If Windows asks "Terminate batch job?", type `Y` and press Enter.
 
@@ -100,12 +143,12 @@ The "Your uploads" list starts empty every time the demo starts. To also free th
 
 ---
 
-## 5. If something goes wrong
+## HPC 5. If something goes wrong
 
 | What you see | What to do |
 |---|---|
 | **"Failed to fetch"** everywhere | The black window was closed. Double-click `run_demo_hpc.bat` again. |
-| Chip stays on **"Loading models…"**, or says **"models did not load"** | The GPU licence has probably expired. Restart the HPC (step 1), then start the demo again. |
+| Chip stays on **"Loading models…"**, or says **"models did not load"** | The GPU licence has probably expired. Restart the HPC (HPC step 1), then start the demo again. |
 | The page looks old after an update | Click the page and press **Ctrl + F5**. |
 | A red message under the upload box | Read it. Usually the format is wrong, the file is too big, or no face was found. |
 | A card says **"Saved run shown: the live run failed"** | The GPU had a problem, so the demo showed the checked saved result instead. Restart the demo; if it keeps happening, restart the HPC. |
@@ -121,7 +164,7 @@ It should print `GPU works: tensor([2., 2., 2.], device='cuda:0')`. If it says "
 
 ---
 
-## 6. Optional: re-check accuracy
+## HPC 6. Optional: re-check accuracy
 
 This runs every test input through all four models and compares every score with our recorded results. It takes about 5–10 minutes. Close the demo's black window first, then run in PowerShell:
 ```
@@ -137,7 +180,7 @@ The last line should read **ALL RESULTS MATCH THE RECORDED TEST RESULTS.**
 
 ---
 
-## 7. Updating the demo code
+## HPC 7. Updating the demo code
 
 The code lives in this GitHub repo. To update one file on the HPC, run this in PowerShell (example for `app/engine.py`):
 ```
